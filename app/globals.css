@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens — single source of truth for the back-office.
+ * Brand values lifted verbatim from `AppColors` (troc/lib/splash_screen.dart)
+ * so app, landing page and admin can never drift apart. Declared as
+ * space-separated RGB channels so Tailwind's `<alpha-value>` syntax works.
+ */
+@layer base {
+  :root {
+    --brand-navy: 23 59 114; /* #173B72 */
+    --brand-navy-dark: 14 42 84; /* #0E2A54 */
+    --brand-blue: 44 90 160; /* #2C5AA0 */
+    --brand-blue-soft: 234 241 252; /* #EAF1FC */
+    --brand-orange: 255 107 53; /* #FF6B35 */
+    --brand-orange-dark: 226 82 28; /* #E2521C */
+    --brand-orange-soft: 255 234 221; /* #FFEADD */
+
+    --surface-page: 255 255 255;
+    --surface-panel: 250 250 250; /* #FAFAFA */
+    --surface-sunken: 245 245 247; /* #F5F5F7 */
+    --surface-skeleton: 237 237 237; /* #EDEDED */
+
+    --text-ink: 12 26 48;
+    --text-muted: 106 116 133;
+    --text-faint: 147 156 171;
+
+    --state-positive: 22 148 88;
+    --state-negative: 205 60 55;
+    --state-warning: 192 122 20;
+
+    --hairline: 0 0 0;
+
+    --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+    --sidebar-w: 264px;
+    --sidebar-w-collapsed: 76px;
+
+    color-scheme: light;
+  }
+
+  * {
+    border-color: rgb(0 0 0 / 0.06);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    background-color: rgb(var(--surface-page));
+  }
+
+  body {
+    @apply bg-page font-body text-ink antialiased;
+    /* Ambient brand light, kept very low so the ground still reads as white. */
+    background-image:
+      radial-gradient(60rem 38rem at 88% -12%, rgb(var(--brand-blue) / 0.05), transparent 62%),
+      radial-gradient(46rem 32rem at -8% 8%, rgb(var(--brand-orange) / 0.035), transparent 60%);
+    background-repeat: no-repeat;
+  }
+
+  /* Tabular, tight-tracked numerals for every stat surface. */
+  .num {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "ss01" 1;
+    letter-spacing: -0.03em;
+  }
+
+  ::selection {
+    background: rgb(var(--brand-navy) / 0.14);
+  }
+
+  /* Thin, unobtrusive scrollbars — panels should never feel like widgets. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(0 0 0 / 0.14) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(0 0 0 / 0.12);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* The card recipe: off-white surface, 1px hairline, soft neutral elevation. */
+  .card {
+    @apply rounded-2xl border border-black/[0.06] bg-page shadow-subtle;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-black/[0.06] bg-panel;
+  }
+
+  /* Glass container used by the topbar-on-scroll, filter bars and slide-overs. */
+  .glass {
+    background-color: rgb(255 255 255 / 0.72);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+  }
+
+  /* Shimmer: diagonal light→white→light sweep travelling left → right. */
+  .shimmer {
+    background-color: rgb(var(--surface-skeleton));
+    background-image: linear-gradient(
+      100deg,
+      rgb(var(--surface-skeleton)) 20%,
+      rgb(255 255 255 / 0.85) 40%,
+      rgb(var(--surface-skeleton)) 60%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    background-repeat: no-repeat;
+    @apply animate-shimmer;
+  }
+
+  .focus-ring {
+    @apply outline-none ring-offset-0 focus-visible:ring-2 focus-visible:ring-navy/25;
+  }
+
+  /*
+   * Entrance animations are CSS, never JS-driven.
+   *
+   * A Framer `initial={{ opacity: 0 }}` that never gets to run — tab restored
+   * from the back/forward cache, an AnimatePresence exit whose callback never
+   * fires — leaves the element permanently invisible, i.e. a blank white page.
+   * With a keyframe the untouched state IS the final state: if the animation is
+   * skipped, disabled or interrupted, the content is simply there.
+   */
+  .enter {
+    animation: enter-up 420ms var(--ease-brand) both;
+  }
+
+  .enter-fade {
+    animation: enter-fade 220ms var(--ease-brand) both;
+  }
+
+  @keyframes enter-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes enter-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  /* Safe-area padding for the mobile bottom nav on notched devices. */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Respect prefers-reduced-motion: kill the shimmer sweep and every transform
+   flourish, keep instant fades so state changes stay legible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .shimmer {
+    background-image: none;
+  }
+}
