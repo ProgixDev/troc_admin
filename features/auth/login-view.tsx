@@ -12,6 +12,10 @@ import { signIn, signInWithGoogle } from "./api";
 const ERROR_MESSAGES: Record<string, string> = {
   oauth: "La connexion Google a échoué. Réessayez.",
   forbidden: "Ce compte n'a pas accès au back-office.",
+  config:
+    "Configuration Supabase manquante sur le serveur (NEXT_PUBLIC_SUPABASE_URL / " +
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY). Ajoutez ces variables d'environnement au déploiement.",
+  auth: "Service d'authentification indisponible. Réessayez dans un instant.",
 };
 
 export function LoginView() {
