@@ -2,16 +2,24 @@
 
 import * as React from "react";
 
-import { useMediaQuery } from "@/lib/use-media-query";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
+import { APP_CONFIG } from "@/config";
+import type { AdminAccount } from "@/features/auth";
 import { CommandPalette } from "./command-palette";
 import { MobileNav } from "./mobile-nav";
 import { PageTransition } from "./page-transition";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
-const STORAGE_KEY = "troc-admin:sidebar-collapsed";
+const STORAGE_KEY = APP_CONFIG.storageKeys.sidebarCollapsed;
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  account,
+}: {
+  children: React.ReactNode;
+  account: AdminAccount;
+}) {
   /** ≤1024px the rail is icon-only whatever the stored preference says. */
   const lockedCollapsed = useMediaQuery("(max-width: 1023px)");
   const [preference, setPreference] = React.useState(false);
@@ -50,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <MobileNav />
 
       <div className="md:pl-[var(--rail)]">
-        <Topbar onOpenSearch={() => setPaletteOpen(true)} />
+        <Topbar onOpenSearch={() => setPaletteOpen(true)} account={account} />
         <main className="px-4 pb-28 pt-2 sm:px-6 sm:pb-16 lg:px-8">
           <div className="mx-auto w-full max-w-[1360px]">
             <PageTransition>{children}</PageTransition>

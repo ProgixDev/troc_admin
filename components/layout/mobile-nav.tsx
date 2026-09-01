@@ -7,18 +7,20 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import { MoreHorizontal } from "lucide-react";
 
-import { navItems } from "@/lib/nav";
+import { NAV_ITEMS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { ease, spring } from "@/lib/motion";
 import { Logo } from "./logo";
+import { useShellMetrics } from "./use-shell-metrics";
 
-const primary = navItems.slice(0, 4);
-const secondary = navItems.slice(4);
+const primary = NAV_ITEMS.slice(0, 4);
+const secondary = NAV_ITEMS.slice(4);
 
 /** ≤768px: the rail becomes a bottom bar, with the tail of the nav in a drawer. */
 export function MobileNav() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
+  const { badgeFor } = useShellMetrics();
   const secondaryActive = secondary.some((item) => item.href === pathname);
 
   React.useEffect(() => setOpen(false), [pathname]);
@@ -30,6 +32,7 @@ export function MobileNav() {
           {primary.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
+            const badge = badgeFor(item.href) ?? item.badge;
             return (
               <li key={item.href}>
                 <Link
@@ -52,7 +55,7 @@ export function MobileNav() {
                         active ? "text-navy" : "text-faint",
                       )}
                     />
-                    {item.badge ? (
+                    {badge ? (
                       <span className="absolute -right-1 -top-0.5 size-1.5 rounded-full bg-orange" />
                     ) : null}
                   </span>
@@ -130,6 +133,7 @@ export function MobileNav() {
                     {secondary.map((item) => {
                       const active = pathname === item.href;
                       const Icon = item.icon;
+                      const badge = badgeFor(item.href) ?? item.badge;
                       return (
                         <li key={item.href}>
                           <Link
@@ -143,7 +147,12 @@ export function MobileNav() {
                               strokeWidth={1.6}
                               className={cn("size-[19px]", active ? "text-navy" : "text-faint")}
                             />
-                            {item.label}
+                            <span className="flex-1">{item.label}</span>
+                            {badge ? (
+                              <span className="num rounded-full bg-orange/[0.12] px-1.5 py-0.5 text-[11px] font-semibold text-orange-dark">
+                                {badge}
+                              </span>
+                            ) : null}
                           </Link>
                         </li>
                       );

@@ -7,7 +7,7 @@ import { AlertTriangle, Check, Info, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { spring } from "@/lib/motion";
 
-type ToastTone = "success" | "info" | "warning";
+export type ToastTone = "success" | "info" | "warning";
 
 interface ToastItem {
   id: number;

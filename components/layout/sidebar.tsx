@@ -6,10 +6,12 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { PanelLeftClose, PanelLeftOpen, Sparkles } from "lucide-react";
 
-import { navItems } from "@/lib/nav";
+import { NAV_ITEMS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
+import { formatNumber, formatPercent } from "@/lib/utils/format";
 import { ease, spring } from "@/lib/motion";
 import { Logo } from "./logo";
+import { useShellMetrics } from "./use-shell-metrics";
 
 /**
  * Fixed rail, visible from `md` up. Between `md` and `lg` it is locked to
@@ -30,6 +32,7 @@ export function Sidebar({
   lockedCollapsed: boolean;
 }) {
   const pathname = usePathname();
+  const { badgeFor, conversionRate, subscribers, accounts } = useShellMetrics();
 
   return (
     <aside
@@ -67,9 +70,10 @@ export function Sidebar({
           </p>
         )}
         <ul className="space-y-1">
-          {navItems.map((item) => {
+          {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
+            const badge = badgeFor(item.href) ?? item.badge;
 
             return (
               <li key={item.href}>
@@ -112,16 +116,16 @@ export function Sidebar({
                         className="flex min-w-0 flex-1 items-center justify-between gap-2"
                       >
                         <span className="truncate">{item.label}</span>
-                        {item.badge ? (
+                        {badge ? (
                           <span className="num rounded-full bg-orange/[0.12] px-1.5 py-0.5 text-[11px] font-semibold text-orange-dark">
-                            {item.badge}
+                            {badge}
                           </span>
                         ) : null}
                       </motion.span>
                     )}
                   </AnimatePresence>
 
-                  {collapsed && item.badge ? (
+                  {collapsed && badge ? (
                     <span className="absolute right-3 top-2.5 size-1.5 rounded-full bg-orange" />
                   ) : null}
                 </Link>
@@ -147,15 +151,19 @@ export function Sidebar({
                   Conversion Premium
                 </p>
               </div>
-              <p className="num mt-2 text-[26px] font-semibold leading-none text-ink">23,8 %</p>
+              <p className="num mt-2 text-[26px] font-semibold leading-none text-ink">
+                {conversionRate === null ? "—" : formatPercent(conversionRate)}
+              </p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sunken">
                 <div
-                  style={{ width: "23.8%" }}
+                  style={{ width: `${Math.min(Math.max(conversionRate ?? 0, 0), 100)}%` }}
                   className="enter-fade h-full rounded-full bg-gradient-to-r from-navy to-blue"
                 />
               </div>
               <p className="mt-2 text-[12px] leading-relaxed text-muted">
-                4 390 abonnés sur 18 426 comptes.
+                {subscribers === null || accounts === null
+                  ? "Abonnés Premium sur le total des comptes."
+                  : `${formatNumber(subscribers)} abonné(s) sur ${formatNumber(accounts)} compte(s).`}
               </p>
             </motion.div>
           )}

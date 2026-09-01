@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import { cn } from "@/lib/utils";
 
 type Tone = "positive" | "warning" | "negative" | "brand" | "neutral" | "accent";
@@ -31,6 +29,9 @@ const labels: Record<string, { label: string; tone: Tone }> = {
   high: { label: "Élevée", tone: "negative" },
   medium: { label: "Moyenne", tone: "warning" },
   low: { label: "Faible", tone: "neutral" },
+  paid: { label: "Encaissé", tone: "positive" },
+  refunded: { label: "Remboursé", tone: "neutral" },
+  failed: { label: "Échoué", tone: "negative" },
 };
 
 export function StatusPill({
@@ -53,28 +54,6 @@ export function StatusPill({
     >
       {dot && <span className="size-1.5 rounded-full bg-current opacity-70" />}
       {entry.label}
-    </span>
-  );
-}
-
-export function Badge({
-  children,
-  tone = "neutral",
-  className,
-}: {
-  children: React.ReactNode;
-  tone?: Tone;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium leading-none",
-        tones[tone],
-        className,
-      )}
-    >
-      {children}
     </span>
   );
 }

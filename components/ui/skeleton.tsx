@@ -12,28 +12,6 @@ export function SkeletonShimmer({ className, ...props }: React.HTMLAttributes<HT
   return <div aria-hidden className={cn("shimmer rounded-lg", className)} {...props} />;
 }
 
-/** Convenience: a stack of shimmer lines with a shortened last row. */
-export function SkeletonLines({
-  lines = 3,
-  className,
-  lineClassName,
-}: {
-  lines?: number;
-  className?: string;
-  lineClassName?: string;
-}) {
-  return (
-    <div className={cn("space-y-2", className)}>
-      {Array.from({ length: lines }).map((_, i) => (
-        <SkeletonShimmer
-          key={i}
-          className={cn("h-3", i === lines - 1 ? "w-2/3" : "w-full", lineClassName)}
-        />
-      ))}
-    </div>
-  );
-}
-
 /**
  * Crossfades a skeleton out and the resolved content in — never an abrupt pop.
  *

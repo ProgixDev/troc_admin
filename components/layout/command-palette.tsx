@@ -6,59 +6,13 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import { CornerDownLeft, Search } from "lucide-react";
 
-import { navItems } from "@/lib/nav";
-import { disputes, listings, submissions, users } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { ease, spring } from "@/lib/motion";
-
-interface Command {
-  id: string;
-  label: string;
-  hint: string;
-  group: string;
-  href: string;
-}
-
-/** Flattened index: sections first, then the records an admin actually hunts for. */
-const commands: Command[] = [
-  ...navItems.map((item) => ({
-    id: `nav-${item.href}`,
-    label: item.label,
-    hint: "Section",
-    group: "Navigation",
-    href: item.href,
-  })),
-  ...users.slice(0, 10).map((user) => ({
-    id: `user-${user.id}`,
-    label: user.name,
-    hint: `${user.city} · ${user.plan === "premium" ? "Premium" : "Freemium"}`,
-    group: "Utilisateurs",
-    href: "/users",
-  })),
-  ...listings.slice(0, 10).map((listing) => ({
-    id: `listing-${listing.id}`,
-    label: listing.title,
-    hint: `${listing.category} · ${listing.city}`,
-    group: "Annonces",
-    href: "/listings",
-  })),
-  ...submissions
-    .filter((submission) => submission.status === "pending")
-    .map((submission) => ({
-      id: `submission-${submission.id}`,
-      label: submission.title,
-      hint: `${submission.author} · en attente de validation`,
-      group: "Validation",
-      href: "/moderation",
-    })),
-  ...disputes.map((dispute) => ({
-    id: `dispute-${dispute.id}`,
-    label: `${dispute.reference} — ${dispute.reason}`,
-    hint: `${dispute.reporter} → ${dispute.reported}`,
-    group: "Litiges",
-    href: "/disputes",
-  })),
-];
+import {
+  COMMAND_NAVIGATION_GROUP,
+  useCommandIndex,
+  type Command,
+} from "@/features/search";
 
 export function CommandPalette({
   open,
@@ -68,19 +22,20 @@ export function CommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
+  const commandIndex = useCommandIndex();
   const [query, setQuery] = React.useState("");
   const [cursor, setCursor] = React.useState(0);
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     const matched = q
-      ? commands.filter(
+      ? commandIndex.filter(
           (command) =>
             command.label.toLowerCase().includes(q) || command.hint.toLowerCase().includes(q),
         )
-      : commands.filter((command) => command.group === "Navigation");
+      : commandIndex.filter((command) => command.group === COMMAND_NAVIGATION_GROUP);
     return matched.slice(0, 8);
-  }, [query]);
+  }, [query, commandIndex]);
 
   React.useEffect(() => setCursor(0), [query]);
   React.useEffect(() => {

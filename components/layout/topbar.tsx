@@ -4,11 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Bell, ChevronRight, LogOut, Search, Settings, ShieldCheck, UserCog } from "lucide-react";
+import { Bell, ChevronRight, LogOut, Search, Settings, ShieldCheck } from "lucide-react";
 
-import { pageMeta } from "@/lib/nav";
+import { getPageMeta } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { ease } from "@/lib/motion";
+import { ADMIN_ROLE_LABELS, signOut, type AdminAccount } from "@/features/auth";
 import { Avatar } from "@/components/ui/avatar";
 import {
   Dropdown,
@@ -26,10 +27,21 @@ const notifications = [
   { id: "n3", title: "2 annonces signalées 3 fois", meta: "modération recommandée", tone: "navy" },
 ];
 
-export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
+export function Topbar({
+  onOpenSearch,
+  account,
+}: {
+  onOpenSearch: () => void;
+  account: AdminAccount;
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
-  const meta = pageMeta[pathname] ?? pageMeta["/"];
+  const meta = getPageMeta(pathname);
+
+  const handleSignOut = async () => {
+    await signOut();
+    window.location.assign("/login");
+  };
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -120,19 +132,19 @@ export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
           <Dropdown>
             <DropdownTrigger asChild>
               <button className="focus-ring flex items-center gap-2.5 rounded-xl border border-black/[0.06] bg-page/70 py-1 pl-1 pr-1 shadow-subtle transition-colors duration-150 hover:bg-page active:scale-[0.98] sm:pr-3">
-                <Avatar name="Sonia Amrani" size="md" />
+                <Avatar name={account.name} size="md" />
                 <span className="hidden text-left sm:block">
-                  <span className="block text-[13px] font-medium leading-tight text-ink">Sonia Amrani</span>
-                  <span className="block text-[11.5px] leading-tight text-faint">Super-admin</span>
+                  <span className="block text-[13px] font-medium leading-tight text-ink">
+                    {account.name}
+                  </span>
+                  <span className="block text-[11.5px] leading-tight text-faint">
+                    {ADMIN_ROLE_LABELS[account.role]}
+                  </span>
                 </span>
               </button>
             </DropdownTrigger>
             <DropdownContent className="w-[220px]">
-              <DropdownLabel>sonia.amrani@troctravail.fr</DropdownLabel>
-              <DropdownItem>
-                <UserCog strokeWidth={1.6} />
-                Mon profil
-              </DropdownItem>
+              <DropdownLabel>{account.email}</DropdownLabel>
               <DropdownItem asChild>
                 <Link href="/settings">
                   <Settings strokeWidth={1.6} />
@@ -140,7 +152,7 @@ export function Topbar({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </Link>
               </DropdownItem>
               <DropdownSeparator />
-              <DropdownItem tone="danger">
+              <DropdownItem tone="danger" onSelect={handleSignOut}>
                 <LogOut strokeWidth={1.6} />
                 Se déconnecter
               </DropdownItem>
