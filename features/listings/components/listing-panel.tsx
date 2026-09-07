@@ -3,7 +3,7 @@
 import { Ban, CircleCheck, Eye, Flag, MapPin, Tag, Trash2, User } from "lucide-react";
 
 import type { Listing } from "@/domain";
-import { formatDate, formatNumber } from "@/lib/utils";
+import { formatDate, formatNumber, storagePublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SlideOverPanel } from "@/components/ui/slide-over";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -52,13 +52,22 @@ export function ListingPanel({
       {listing && (
         <div className="space-y-5">
           <div className="overflow-hidden rounded-2xl border border-black/[0.06]">
-            {/* Visual placeholder for the listing cover — brand wash, no stock imagery. */}
-            <div className="relative h-36 bg-gradient-to-br from-blue-soft via-page to-orange-soft sm:h-44">
-              <div className="absolute inset-0 grid place-items-center">
-                <span className="font-display text-[13px] font-medium uppercase tracking-[0.14em] text-navy/40">
-                  {listing.kind === "service" ? "Prestation" : "Objet"}
-                </span>
-              </div>
+            <div className="relative h-36 sm:h-44">
+              {listing.photos[0] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={storagePublicUrl(listing.photos[0])}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              ) : (
+                /* No photo on this listing — brand wash, no stock imagery. */
+                <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-blue-soft via-page to-orange-soft">
+                  <span className="font-display text-[13px] font-medium uppercase tracking-[0.14em] text-navy/40">
+                    {listing.kind === "service" ? "Prestation" : "Objet"}
+                  </span>
+                </div>
+              )}
               <div className="absolute left-4 top-4 flex gap-2">
                 <StatusPill status={listing.status} />
                 <StatusPill status={listing.kind} dot={false} />
@@ -105,11 +114,35 @@ export function ListingPanel({
               Description publiée
             </h3>
             <p className="rounded-2xl border border-black/[0.06] bg-page p-4 text-[13.5px] leading-relaxed text-muted">
-              {listing.kind === "service"
-                ? `Prestation proposée en échange d'un service ou d'un objet de valeur équivalente. Intervention sur ${listing.city} et alentours, disponibilités en soirée et le week-end. Matériel professionnel fourni.`
-                : `Objet proposé au troc, en très bon état, contre une prestation ou un objet d'intérêt équivalent. Remise en main propre sur ${listing.city}.`}
+              {listing.description || "Aucune description fournie."}
             </p>
           </section>
+
+          {listing.photos.length > 0 && (
+            <section>
+              <h3 className="mb-2.5 text-[12px] font-medium uppercase tracking-[0.08em] text-faint">
+                Photos ({listing.photos.length})
+              </h3>
+              <div className="grid grid-cols-3 gap-2">
+                {listing.photos.map((path) => (
+                  <a
+                    key={path}
+                    href={storagePublicUrl(path)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-ring block aspect-[4/3] overflow-hidden rounded-xl border border-black/[0.06] bg-panel"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={storagePublicUrl(path)}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           {listing.status === "rejected" && listing.rejectionReason && (
             <section className="rounded-2xl border border-negative/20 bg-negative/[0.04] p-4">

@@ -19,7 +19,8 @@ export interface Submission {
   description: string;
   /** What the member wants in exchange — the other half of the troc. */
   wants: string;
-  photos: number;
+  /** Bucket-prefixed `listing-photos` storage paths, in display order. */
+  photos: string[];
   submittedAt: string;
   /** Hours spent in the queue; stored, not computed, so SSR and client agree. */
   waitedHours: number;

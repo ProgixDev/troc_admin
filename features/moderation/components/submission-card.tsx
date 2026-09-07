@@ -3,7 +3,7 @@
 import { Check, Clock, Images, MapPin, Repeat2, TriangleAlert, X } from "lucide-react";
 
 import type { Submission } from "@/domain";
-import { cn } from "@/lib/utils";
+import { cn, storagePublicUrl } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SkeletonShimmer } from "@/components/ui/skeleton";
@@ -30,18 +30,25 @@ export function SubmissionCard({
       style={{ animationDelay: `${index * 55}ms` }}
       className="enter card flex flex-col transition-[transform,box-shadow] duration-200 ease-brand will-change-transform hover:-translate-y-0.5 hover:shadow-lift"
     >
-      {/* Cover placeholder — the app ships photos, the back-office shows their count. */}
       <button
         onClick={() => onReview(submission)}
         className="focus-ring relative block h-28 w-full overflow-hidden bg-gradient-to-br from-blue-soft via-page to-orange-soft text-left"
       >
+        {submission.photos[0] && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={storagePublicUrl(submission.photos[0])}
+            alt=""
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
         <span className="absolute left-4 top-4 flex flex-wrap gap-2">
           <StatusPill status={submission.kind} dot={false} />
           {!pending && <StatusPill status={submission.status} />}
         </span>
         <span className="num absolute bottom-3 right-4 inline-flex items-center gap-1.5 rounded-full bg-page/80 px-2.5 py-1 text-[11.5px] font-medium text-muted backdrop-blur-sm">
           <Images strokeWidth={1.6} className="size-3.5" />
-          {submission.photos}
+          {submission.photos.length}
         </span>
         {submission.flags?.length ? (
           <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-warning/[0.14] px-2.5 py-1 text-[11.5px] font-medium text-warning">

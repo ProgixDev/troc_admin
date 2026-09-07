@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import { Reorder, useDragControls } from "framer-motion";
-import { Check, GripVertical, Pencil, Trash2, X } from "lucide-react";
+import { Check, ChevronRight, GripVertical, Pencil, Trash2, X } from "lucide-react";
 
 import type { Category } from "@/domain";
 import { cn, formatNumber } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
+import { CategoryOptionsPanel } from "./category-options-panel";
 
 /**
  * One referential entry: drag handle (pointer-events limited to the grip so a
@@ -19,6 +20,7 @@ export function CategoryRow({
   onRename,
   onToggle,
   onDelete,
+  onOptionsChanged,
 }: {
   category: Category;
   /** Share of the referential's listings, 0–1, drawn as a usage bar. */
@@ -26,10 +28,13 @@ export function CategoryRow({
   onRename: (id: string, label: string) => void;
   onToggle: (id: string, active: boolean) => void;
   onDelete: (category: Category) => void;
+  /** Called after a sub-category is added/removed, so the parent count refreshes. */
+  onOptionsChanged: () => void;
 }) {
   const controls = useDragControls();
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(category.label);
+  const [expanded, setExpanded] = React.useState(false);
 
   React.useEffect(() => setDraft(category.label), [category.label]);
 
@@ -46,14 +51,27 @@ export function CategoryRow({
       dragListener={false}
       dragControls={controls}
       whileDrag={{ scale: 1.01, boxShadow: "0 18px 40px rgb(0 0 0 / 0.10)" }}
-      className="group flex touch-none items-center gap-3 rounded-2xl border border-black/[0.06] bg-page p-3 pr-3.5 will-change-transform sm:gap-4 sm:p-3.5"
+      className="group touch-none rounded-2xl border border-black/[0.06] bg-page p-3 pr-3.5 will-change-transform sm:p-3.5"
     >
+    <div className="flex items-center gap-3 sm:gap-4">
       <button
         onPointerDown={(event) => controls.start(event)}
         aria-label={`Déplacer ${category.label}`}
         className="focus-ring hidden size-8 shrink-0 cursor-grab place-items-center rounded-lg text-black/20 transition-colors duration-150 hover:bg-sunken hover:text-navy active:cursor-grabbing sm:grid"
       >
         <GripVertical strokeWidth={1.6} className="size-4" />
+      </button>
+
+      <button
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-label={expanded ? "Masquer les sous-catégories" : "Afficher les sous-catégories"}
+        aria-expanded={expanded}
+        className="focus-ring grid size-7 shrink-0 place-items-center rounded-lg text-faint transition-colors duration-150 hover:bg-sunken hover:text-ink"
+      >
+        <ChevronRight
+          strokeWidth={1.8}
+          className={cn("size-4 transition-transform duration-150", expanded && "rotate-90")}
+        />
       </button>
 
       <span
@@ -149,6 +167,11 @@ export function CategoryRow({
       >
         <Trash2 strokeWidth={1.6} className="size-4" />
       </button>
+    </div>
+
+      {expanded && (
+        <CategoryOptionsPanel categoryId={category.id} onCountChange={onOptionsChanged} />
+      )}
     </Reorder.Item>
   );
 }

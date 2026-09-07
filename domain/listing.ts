@@ -13,4 +13,7 @@ export interface Listing {
   createdAt: string;
   /** Set when the submission was refused during moderation. */
   rejectionReason?: string;
+  description: string;
+  /** Bucket-prefixed `listing-photos` storage paths, in display order. */
+  photos: string[];
 }

@@ -5,20 +5,17 @@ export const DEFAULT_CATEGORY_KIND: ListingKind = "service";
 export interface NewCategoryInput {
   label: string;
   kind: ListingKind;
-  options: number;
+  subcategories: string[];
 }
 
-/** Build a fresh referential entry from the modal input. */
-export function createCategory(input: NewCategoryInput, siblingCount: number): Category {
-  const slug = input.label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return {
-    id: `${slug}-${siblingCount + 1}`,
-    label: input.label,
-    kind: input.kind,
-    options: input.options,
-    listings: 0,
-    active: true,
-  };
+/** Shared referential slug: lowercase, accent-stripped, dash-separated. */
+export function slugify(label: string): string {
+  return label
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 }
 
 export function categoriesOfKind(categories: Category[], kind: ListingKind): Category[] {

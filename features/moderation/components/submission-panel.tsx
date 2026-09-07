@@ -3,7 +3,6 @@
 import {
   Check,
   Clock,
-  Images,
   MapPin,
   Repeat2,
   Star,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 
 import type { Submission } from "@/domain";
-import { formatDate, formatDecimal, formatTime } from "@/lib/utils";
+import { formatDate, formatDecimal, formatTime, storagePublicUrl } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SlideOverPanel } from "@/components/ui/slide-over";
@@ -90,17 +89,25 @@ export function SubmissionPanel({
 
           <section>
             <h3 className="mb-2.5 text-[12px] font-medium uppercase tracking-[0.08em] text-faint">
-              Photos envoyées ({submission.photos})
+              Photos envoyées ({submission.photos.length})
             </h3>
-            {submission.photos > 0 ? (
+            {submission.photos.length > 0 ? (
               <div className="grid grid-cols-3 gap-2">
-                {Array.from({ length: Math.min(submission.photos, 6) }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="grid aspect-[4/3] place-items-center rounded-xl border border-black/[0.06] bg-gradient-to-br from-blue-soft via-page to-orange-soft"
+                {submission.photos.map((path) => (
+                  <a
+                    key={path}
+                    href={storagePublicUrl(path)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-ring block aspect-[4/3] overflow-hidden rounded-xl border border-black/[0.06] bg-panel"
                   >
-                    <Images strokeWidth={1.5} className="size-4 text-navy/25" />
-                  </div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={storagePublicUrl(path)}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                  </a>
                 ))}
               </div>
             ) : (

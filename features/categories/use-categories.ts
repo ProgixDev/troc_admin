@@ -89,7 +89,7 @@ export function useCategories() {
         reload();
         toast({
           title: "Catégorie créée",
-          description: `${input.label} · ${input.options} sous-catégories`,
+          description: `${input.label} · ${input.subcategories.length} sous-catégories`,
         });
       } catch {
         toast({ title: "Création impossible", description: input.label, tone: "warning" });
@@ -130,5 +130,6 @@ export function useCategories() {
     toggle,
     create,
     remove,
+    reload,
   };
 }

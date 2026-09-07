@@ -32,6 +32,7 @@ export function CategoriesView() {
     toggle,
     create,
     remove,
+    reload,
   } = useCategories();
 
   return (
@@ -90,6 +91,7 @@ export function CategoriesView() {
               onRename={rename}
               onToggle={toggle}
               onDelete={setPendingDelete}
+              onOptionsChanged={reload}
             />
           ))}
         </Reorder.Group>

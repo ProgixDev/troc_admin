@@ -8,3 +8,11 @@ export interface Category {
   listings: number;
   active: boolean;
 }
+
+/** A sub-category (`catalog_options` row) nested under a `Category`. */
+export interface CategoryOption {
+  id: string;
+  categoryId: string;
+  label: string;
+  active: boolean;
+}
