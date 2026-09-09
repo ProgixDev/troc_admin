@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   const redirect = searchParams.get("redirect") || "/";
+  const isInvite = searchParams.get("flow") === "invite";
 
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=oauth`);
@@ -32,6 +33,11 @@ export async function GET(request: NextRequest) {
   if (!admin) {
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/login?error=forbidden`);
+  }
+
+  // The invite email only authenticates them — no password exists yet.
+  if (isInvite) {
+    return NextResponse.redirect(`${origin}/auth/set-password`);
   }
 
   return NextResponse.redirect(`${origin}${redirect}`);

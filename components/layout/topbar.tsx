@@ -9,6 +9,7 @@ import { Bell, ChevronRight, LogOut, Search, Settings, ShieldCheck } from "lucid
 import { getPageMeta } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { ease } from "@/lib/motion";
+import { useShellMetrics } from "./use-shell-metrics";
 import { ADMIN_ROLE_LABELS, signOut, type AdminAccount } from "@/features/auth";
 import { Avatar } from "@/components/ui/avatar";
 import {
@@ -21,11 +22,60 @@ import {
 } from "@/components/ui/dropdown";
 import { Logo } from "./logo";
 
-const notifications = [
-  { id: "n1", title: "3 litiges attendent une décision", meta: "dont 1 en priorité élevée", tone: "orange" },
-  { id: "n2", title: "Pic d'inscriptions (+38 %)", meta: "sur les dernières 24 h", tone: "navy" },
-  { id: "n3", title: "2 annonces signalées 3 fois", meta: "modération recommandée", tone: "navy" },
-];
+type ShellNotification = {
+  id: string;
+  title: string;
+  meta: string;
+  tone: "orange" | "navy";
+  href: string;
+};
+
+const plural = (n: number) => (n > 1 ? "s" : "");
+
+/** Live alerts from the "what needs a human" queue counts. */
+function buildNotifications(
+  queues: ReturnType<typeof useShellMetrics>["queues"],
+): ShellNotification[] {
+  if (!queues) return [];
+  const items: ShellNotification[] = [];
+  if (queues.openDisputes > 0) {
+    items.push({
+      id: "disputes",
+      title: `${queues.openDisputes} signalement${plural(queues.openDisputes)} en attente de décision`,
+      meta: "Litiges ouverts par des membres",
+      tone: "orange",
+      href: "/disputes",
+    });
+  }
+  if (queues.reportedListings > 0) {
+    items.push({
+      id: "reported",
+      title: `${queues.reportedListings} annonce${plural(queues.reportedListings)} signalée${plural(queues.reportedListings)}`,
+      meta: "Modération recommandée",
+      tone: "navy",
+      href: "/listings",
+    });
+  }
+  if (queues.pendingListings > 0) {
+    items.push({
+      id: "pending-listings",
+      title: `${queues.pendingListings} annonce${plural(queues.pendingListings)} à modérer`,
+      meta: "En attente de validation",
+      tone: "navy",
+      href: "/moderation",
+    });
+  }
+  if (queues.pendingProfiles > 0) {
+    items.push({
+      id: "pending-profiles",
+      title: `${queues.pendingProfiles} profil${plural(queues.pendingProfiles)} à valider`,
+      meta: "Nouveaux comptes",
+      tone: "navy",
+      href: "/users",
+    });
+  }
+  return items;
+}
 
 export function Topbar({
   onOpenSearch,
@@ -37,6 +87,8 @@ export function Topbar({
   const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
   const meta = getPageMeta(pathname);
+  const { queues } = useShellMetrics();
+  const notifications = React.useMemo(() => buildNotifications(queues), [queues]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -97,28 +149,38 @@ export function Topbar({
                 className="focus-ring relative grid size-10 place-items-center rounded-xl border border-black/[0.06] bg-page/70 text-muted shadow-subtle transition-colors duration-150 hover:text-navy active:scale-95 data-[state=open]:text-navy"
               >
                 <Bell strokeWidth={1.6} className="size-[18px]" />
-                <span className="absolute right-2.5 top-2.5 flex size-2">
-                  <span className="absolute inline-flex size-full animate-pulse-ring rounded-full bg-orange/70" />
-                  <span className="relative inline-flex size-2 rounded-full bg-orange" />
-                </span>
+                {notifications.length > 0 && (
+                  <span className="absolute right-2.5 top-2.5 flex size-2">
+                    <span className="absolute inline-flex size-full animate-pulse-ring rounded-full bg-orange/70" />
+                    <span className="relative inline-flex size-2 rounded-full bg-orange" />
+                  </span>
+                )}
               </button>
             </DropdownTrigger>
             <DropdownContent className="w-[300px]">
               <DropdownLabel>Notifications</DropdownLabel>
-              {notifications.map((item) => (
-                <DropdownItem key={item.id} className="items-start py-2.5">
-                  <span
-                    className={cn(
-                      "mt-1.5 size-1.5 shrink-0 rounded-full",
-                      item.tone === "orange" ? "bg-orange" : "bg-navy/50",
-                    )}
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate text-[13px] font-medium text-ink">{item.title}</span>
-                    <span className="block truncate text-[12px] text-muted">{item.meta}</span>
-                  </span>
-                </DropdownItem>
-              ))}
+              {notifications.length === 0 ? (
+                <div className="px-3 py-2.5 text-[13px] text-muted">
+                  Aucune alerte pour le moment.
+                </div>
+              ) : (
+                notifications.map((item) => (
+                  <DropdownItem key={item.id} asChild className="items-start py-2.5">
+                    <Link href={item.href}>
+                      <span
+                        className={cn(
+                          "mt-1.5 size-1.5 shrink-0 rounded-full",
+                          item.tone === "orange" ? "bg-orange" : "bg-navy/50",
+                        )}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] font-medium text-ink">{item.title}</span>
+                        <span className="block truncate text-[12px] text-muted">{item.meta}</span>
+                      </span>
+                    </Link>
+                  </DropdownItem>
+                ))
+              )}
               <DropdownSeparator />
               <DropdownItem asChild>
                 <Link href="/disputes">

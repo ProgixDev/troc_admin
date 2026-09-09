@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Ban, CircleCheck, Eye, Trash2, UserPlus } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusPill } from "@/components/ui/status-pill";
 import { DataTable, FilterBar, RowAction } from "@/components/data-table";
+import { InviteAdminModal } from "./components/invite-admin-modal";
 import { userColumns } from "./components/user-columns";
 import { UserPanel } from "./components/user-panel";
 import { USER_PLAN_OPTIONS, USER_STATUS_OPTIONS } from "./model";
@@ -26,6 +28,7 @@ export function UsersView() {
     setUserStatus,
     deleteUser,
   } = useUsers();
+  const [inviting, setInviting] = React.useState(false);
 
   return (
     <div className="space-y-5 pb-4">
@@ -33,13 +36,15 @@ export function UsersView() {
         title="Utilisateurs"
         description="Comptes inscrits, plan d'abonnement et modération des profils signalés."
         actions={
-          <Button variant="primary">
+          <Button variant="primary" onClick={() => setInviting(true)}>
             <UserPlus strokeWidth={1.6} />
             <span className="hidden sm:inline">Inviter un admin</span>
             <span className="sm:hidden">Inviter</span>
           </Button>
         }
       />
+
+      <InviteAdminModal open={inviting} onOpenChange={setInviting} />
 
       <FilterBar
         query={filters.query}

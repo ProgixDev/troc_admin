@@ -25,6 +25,12 @@ export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
 }
 
+/** Used once, right after an invited admin lands on `/auth/set-password`. */
+export async function updatePassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw new Error(error.message);
+}
+
 /**
  * Redirects to Google, which returns to `/auth/callback` where the session is
  * finalised and the `admins` check runs. Requires the Google provider to be

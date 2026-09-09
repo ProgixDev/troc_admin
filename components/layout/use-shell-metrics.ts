@@ -23,6 +23,8 @@ const QUEUE_BY_HREF: Record<string, keyof QueueCounts> = {
 export interface ShellMetrics {
   /** Count to show on a nav item, or `undefined` when there is nothing to flag. */
   badgeFor: (href: string) => number | undefined;
+  /** The raw "what needs a human" counts, or `null` while loading. */
+  queues: QueueCounts | null;
   /** Premium conversion rate as a percentage (e.g. `23.8`), or `null` while loading. */
   conversionRate: number | null;
   /** Active paying subscribers. */
@@ -50,6 +52,7 @@ export function useShellMetrics(): ShellMetrics {
 
   return {
     badgeFor,
+    queues: (queues.data as QueueCounts | undefined) ?? null,
     conversionRate: conversionKpi ? conversionKpi.value : null,
     subscribers: finance.data ? finance.data.activeSubscribers : null,
     accounts: usersKpi ? usersKpi.value : null,

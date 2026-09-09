@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { SkeletonShimmer, SkeletonSwap } from "@/components/ui/skeleton";
+import { buildCsv, downloadCsv } from "@/lib/utils/csv";
 import { ActivityFeed, ActivityFeedSkeleton } from "./components/activity-feed";
 import { ChartCard, ChartCardSkeleton, ChartLegendDot } from "./components/chart-card";
 import { ConversionsChart } from "./components/conversions-chart";
@@ -19,6 +20,38 @@ export function DashboardView() {
   const { period, setPeriod, kpis, conversions, trades, activity, queues } =
     useDashboard();
   const conversionKpi = (kpis.data ?? []).find((k) => k.id === "conversion");
+
+  const exportCsv = () => {
+    const periodLabel =
+      OVERVIEW_PERIODS.find((option) => option.value === period)?.label ?? period;
+    const csv = buildCsv([
+      {
+        title: `Indicateurs — ${periodLabel}`,
+        columns: ["Indicateur", "Valeur", "Variation"],
+        rows: (kpis.data ?? []).map((kpi) => [
+          kpi.label,
+          kpi.format === "percent" ? `${kpi.value}%` : kpi.value,
+          `${kpi.delta >= 0 ? "+" : ""}${kpi.delta}%`,
+        ]),
+      },
+      {
+        title: "Conversion Freemium → Premium",
+        columns: ["Mois", "Freemium", "Premium", "Taux de conversion"],
+        rows: (conversions.data ?? []).map((point) => [
+          point.month,
+          point.freemium,
+          point.premium,
+          `${point.rate}%`,
+        ]),
+      },
+      {
+        title: "Trocs par catégorie",
+        columns: ["Catégorie", "Type", "Trocs"],
+        rows: (trades.data ?? []).map((row) => [row.category, row.kind, row.trades]),
+      },
+    ]);
+    downloadCsv(`troc-travail-vue-ensemble-${period}.csv`, csv);
+  };
 
   return (
     <div className="space-y-6 pb-4 sm:space-y-7">
@@ -34,7 +67,7 @@ export function DashboardView() {
               ariaLabel="Période"
               className="w-[190px]"
             />
-            <Button variant="primary">
+            <Button variant="primary" onClick={exportCsv} disabled={kpis.loading}>
               <Download strokeWidth={1.6} />
               <span className="hidden sm:inline">Exporter</span>
             </Button>
