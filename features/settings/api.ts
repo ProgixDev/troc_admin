@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase/client";
 import type { Enums, Json } from "@/lib/supabase/database.types";
+
+type JsonValue = NonNullable<Json>;
 import type { AdminProfile, ModerationRules, NotificationPreference } from "./model";
 import { DEFAULT_MODERATION_RULES, DEFAULT_NOTIFICATION_PREFERENCES } from "./model";
 
@@ -48,12 +50,12 @@ export const settingsApi = {
 
     const prefs = await supabase
       .from("admin_settings")
-      .upsert({ key: "notification_prefs", value: payload.notifications as unknown as Json });
+      .upsert({ key: "notification_prefs", value: payload.notifications as unknown as JsonValue });
     if (prefs.error) throw prefs.error;
 
     const rules = await supabase
       .from("admin_settings")
-      .upsert({ key: "moderation_rules", value: payload.moderation as unknown as Json });
+      .upsert({ key: "moderation_rules", value: payload.moderation as unknown as JsonValue });
     if (rules.error) throw rules.error;
 
     if (uid) {
