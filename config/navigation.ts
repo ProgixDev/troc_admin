@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Users,
   Wallet,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -99,6 +100,15 @@ export const NAV_ITEMS: NavItem[] = [
     meta: {
       title: "Abonnements",
       description: "Tarification Freemium → Premium, modifiable sans mise à jour de l'app.",
+    },
+  },
+  {
+    href: "/boosts",
+    label: "Boosts",
+    icon: Zap,
+    meta: {
+      title: "Boosts",
+      description: "Mise en avant payante des annonces : tarifs des packs et historique des achats.",
     },
   },
   {

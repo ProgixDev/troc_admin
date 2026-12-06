@@ -8,3 +8,4 @@ export * from "./category";
 export * from "./badge";
 export * from "./payment";
 export * from "./subscription";
+export * from "./boost";

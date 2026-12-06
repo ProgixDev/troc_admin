@@ -32,6 +32,7 @@ const labels: Record<string, { label: string; tone: Tone }> = {
   paid: { label: "Encaissé", tone: "positive" },
   refunded: { label: "Remboursé", tone: "neutral" },
   failed: { label: "Échoué", tone: "negative" },
+  expired: { label: "Expiré", tone: "neutral" },
 };
 
 export function StatusPill({
